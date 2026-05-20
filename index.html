@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PriceRadar — Smart Price Comparison</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --p900: #1a0533;
+      --p800: #2d0a52;
+      --p700: #4a1278;
+      --p600: #6b21a8;
+      --p500: #8b3dcc;
+      --p400: #a855f7;
+      --p300: #c084fc;
+      --p200: #ddb6fe;
+      --p100: #f3e8ff;
+      --accent: #e879f9;
+      --gold: #fbbf24;
+      --green: #4ade80;
+      --red: #f87171;
+      --bg: #0d0118;
+      --surface: #160525;
+      --card: #1e0a35;
+      --border: rgba(168,85,247,0.18);
+      --text: #f0e6ff;
+      --muted: #a78bca;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Ambient background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -30%;
+      left: -10%;
+      width: 70vw;
+      height: 70vw;
+      background: radial-gradient(ellipse, rgba(107,33,168,0.22) 0%, transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -20%;
+      right: -10%;
+      width: 55vw;
+      height: 55vw;
+      background: radial-gradient(ellipse, rgba(232,121,249,0.12) 0%, transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 40px;
+      background: rgba(13,1,24,0.75);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      background: linear-gradient(135deg, var(--p300), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--gold); -webkit-text-fill-color: var(--gold); }
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--p300); }
+    .nav-cta {
+      background: linear-gradient(135deg, var(--p600), var(--accent));
+      border: none;
+      color: white;
+      padding: 9px 22px;
+      border-radius: 50px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 20px rgba(168,85,247,0.35);
+    }
+    .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(168,85,247,0.5); }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 100px 24px 70px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(168,85,247,0.12);
+      border: 1px solid rgba(168,85,247,0.3);
+      border-radius: 50px;
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      color: var(--p300);
+      margin-bottom: 28px;
+      letter-spacing: 0.5px;
+    }
+    .hero-badge::before { content: '🔮'; }
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 20px;
+    }
+    h1 .gradient {
+      background: linear-gradient(135deg, var(--p300) 0%, var(--accent) 50%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 44px;
+      line-height: 1.65;
+      font-weight: 300;
+    }
+
+    /* SEARCH */
+    .search-wrap {
+      max-width: 680px;
+      margin: 0 auto 20px;
+      position: relative;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 6px 6px 6px 22px;
+      gap: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-box:focus-within {
+      border-color: var(--p400);
+      box-shadow: 0 0 0 4px rgba(168,85,247,0.12);
+    }
+    .search-box input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      color: var(--text);
+    }
+    .search-box input::placeholder { color: var(--muted); }
+    .search-btn {
+      background: linear-gradient(135deg, var(--p600), var(--accent));
+      border: none;
+      color: white;
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      white-space: nowrap;
+    }
+    .search-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(168,85,247,0.45); }
+    .search-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+    .tag {
+      background: rgba(168,85,247,0.08);
+      border: 1px solid rgba(168,85,247,0.2);
+      color: var(--muted);
+      padding: 5px 14px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tag:hover { background: rgba(168,85,247,0.2); color: var(--p300); border-color: var(--p400); }
+
+    /* STATS BAR */
+    .stats-bar {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      max-width: 700px;
+      margin: 50px auto 80px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .stat-item {
+      flex: 1;
+      text-align: center;
+      padding: 22px 16px;
+      border-right: 1px solid var(--border);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--p300), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+
+    /* RESULTS SECTION */
+    .results-section {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .section-title span { color: var(--p400); }
+    .filter-row {
+      display: flex;
+      gap: 8px;
+    }
+    .filter-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 16px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: rgba(168,85,247,0.18);
+      border-color: var(--p400);
+      color: var(--p300);
+    }
+
+    /* PRODUCT CARD */
+    .products-grid {
+      display: grid;
+      gap: 20px;
+    }
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 24px;
+      align-items: center;
+      transition: border-color 0.25s, transform 0.2s, box-shadow 0.25s;
+      animation: slideUp 0.4s ease both;
+      cursor: pointer;
+    }
+    .product-card:hover {
+      border-color: rgba(168,85,247,0.45);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(107,33,168,0.25);
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .product-card:nth-child(2) { animation-delay: 0.07s; }
+    .product-card:nth-child(3) { animation-delay: 0.14s; }
+    .product-card:nth-child(4) { animation-delay: 0.21s; }
+
+    .product-img-wrap {
+      background: linear-gradient(135deg, rgba(107,33,168,0.15), rgba(232,121,249,0.08));
+      border-radius: 14px;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      border: 1px solid rgba(168,85,247,0.12);
+    }
+    .product-info { min-width: 0; }
+    .product-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .product-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .price-compare {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .store-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .store-pill:hover { border-color: var(--p400); background: rgba(168,85,247,0.1); }
+    .store-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: white;
+    }
+    .store-price {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .store-name { font-size: 0.72rem; color: var(--muted); }
+    .best-deal { border-color: rgba(74,222,128,0.35) !important; background: rgba(74,222,128,0.06) !important; }
+    .best-deal .store-price { color: var(--green); }
+    .best-badge {
+      background: linear-gradient(135deg, #16a34a, #4ade80);
+      color: #0d1f0f;
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 50px;
+      letter-spacing: 0.5px;
+    }
+    .saving-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(251,191,36,0.12);
+      border: 1px solid rgba(251,191,36,0.25);
+      color: var(--gold);
+      padding: 4px 11px;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    /* HOW IT WORKS */
+    .how-section {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 20px auto 100px;
+      padding: 0 24px;
+      text-align: center;
+    }
+    .section-eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--p400);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .how-section h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      margin-bottom: 60px;
+      letter-spacing: -0.5px;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+    }
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 24px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .step-card:hover { transform: translateY(-4px); border-color: rgba(168,85,247,0.4); }
+    .step-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--p400), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+    .step-icon { font-size: 1.8rem; margin-bottom: 14px; }
+    .step-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .step-desc { font-size: 0.87rem; color: var(--muted); line-height: 1.6; }
+
+    /* STORES ROW */
+    .stores-section {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 0 24px 90px;
+    }
+    .stores-section p { color: var(--muted); font-size: 0.85rem; margin-bottom: 24px; }
+    .stores-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .store-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .store-badge .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+
+    /* FOOTER */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 40px 40px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.82rem;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--p300); }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--card);
+      border: 1px solid rgba(74,222,128,0.35);
+      color: var(--green);
+      padding: 14px 22px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      z-index: 999;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media(max-width: 640px) {
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      .product-card { grid-template-columns: 90px 1fr; gap: 14px; }
+      .hero { padding: 70px 20px 50px; }
+      .stats-bar { flex-direction: column; }
+      .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+      .stat-item:last-child { border-bottom: none; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Price<span>Radar</span></div>
+  <ul class="nav-links">
+    <li><a href="#">Compare</a></li>
+    <li><a href="#">Deals</a></li>
+    <li><a href="#">Alerts</a></li>
+    <li><a href="#">History</a></li>
+  </ul>
+  <button class="nav-cta">Set Alert 🔔</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">Compare prices across 15+ stores instantly</div>
+  <h1>Stop overpaying.<br><span class="gradient">Find the best deal.</span></h1>
+  <p class="hero-sub">PriceRadar scans Amazon, Flipkart, Myntra, Croma & more — so you always pay the lowest price.</p>
+
+  <div class="search-wrap">
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" id="searchInput" placeholder="Search for iPhone 15, Samsung TV, Nike Air Max…" />
+      <button class="search-btn" onclick="doSearch()">Compare Now</button>
+    </div>
+  </div>
+  <div class="search-tags">
+    <span class="tag" onclick="quickSearch('iPhone 15 Pro')">iPhone 15 Pro</span>
+    <span class="tag" onclick="quickSearch('Samsung 65 OLED TV')">Samsung OLED TV</span>
+    <span class="tag" onclick="quickSearch('Sony WH-1000XM5')">Sony WH-1000XM5</span>
+    <span class="tag" onclick="quickSearch('Nike Air Max 270')">Nike Air Max</span>
+    <span class="tag" onclick="quickSearch('MacBook Air M3')">MacBook Air M3</span>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num">₹2.4Cr+</div>
+    <div class="stat-label">Saved by users this month</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">15+</div>
+    <div class="stat-label">Stores compared</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">8M+</div>
+    <div class="stat-label">Products indexed</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">Real‑time</div>
+    <div class="stat-label">Price updates</div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<section class="results-section">
+  <div class="section-header">
+    <div class="section-title">Trending <span>Comparisons</span></div>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="setFilter(this,'all')">All</button>
+      <button class="filter-btn" onclick="setFilter(this,'electronics')">Electronics</button>
+      <button class="filter-btn" onclick="setFilter(this,'fashion')">Fashion</button>
+      <button class="filter-btn" onclick="setFilter(this,'home')">Home</button>
+    </div>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <div class="section-eyebrow">How It Works</div>
+  <h2>Three steps to the best price</h2>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon">🔍</div>
+      <div class="step-title">Search Any Product</div>
+      <div class="step-desc">Type a product name or paste a URL — we'll find every listing across major Indian stores.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon">⚡</div>
+      <div class="step-title">Instant Comparison</div>
+      <div class="step-desc">We fetch live prices from 15+ stores in milliseconds, sorted from cheapest to costliest.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon">🔔</div>
+      <div class="step-title">Set Price Alerts</div>
+      <div class="step-desc">Drop a target price. We'll email or notify you the moment any store hits it.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-icon">📈</div>
+      <div class="step-title">Track Price History</div>
+      <div class="step-desc">See historical price charts so you know if today's sale is actually a deal.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SUPPORTED STORES -->
+<section class="stores-section">
+  <div class="section-eyebrow">Supported Stores</div>
+  <p>We compare prices across all major Indian e-commerce platforms</p>
+  <div class="stores-row">
+    <div class="store-badge"><div class="dot" style="background:#FF9900"></div>Amazon</div>
+    <div class="store-badge"><div class="dot" style="background:#2874F0"></div>Flipkart</div>
+    <div class="store-badge"><div class="dot" style="background:#FF3F6C"></div>Myntra</div>
+    <div class="store-badge"><div class="dot" style="background:#EE4D2D"></div>Shopee</div>
+    <div class="store-badge"><div class="dot" style="background:#00A8E8"></div>Croma</div>
+    <div class="store-badge"><div class="dot" style="background:#6600CC"></div>Ajio</div>
+    <div class="store-badge"><div class="dot" style="background:#E31E24"></div>Nykaa</div>
+    <div class="store-badge"><div class="dot" style="background:#1A1A2E"></div>Tata Cliq</div>
+    <div class="store-badge"><div class="dot" style="background:#FF6B35"></div>JioMart</div>
+    <div class="store-badge"><div class="dot" style="background:#003087"></div>PaytmMall</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo" style="font-size:1.1rem">Price<span>Radar</span></div>
+  <div style="display:flex;gap:24px;">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">API</a>
+    <a href="#">Blog</a>
+    <a href="#">Contact</a>
+  </div>
+  <div>© 2026 PriceRadar. Not affiliated with any store.</div>
+</footer>
+
+<div class="toast" id="toast">✅ Copied deal link!</div>
+
+<script>
+  const storeColors = {
+    'Amazon':   '#FF9900',
+    'Flipkart': '#2874F0',
+    'Croma':    '#00A8E8',
+    'Ajio':     '#6600CC',
+    'Myntra':   '#FF3F6C',
+    'JioMart':  '#FF6B35',
+    'Nykaa':    '#E31E24',
+    'TataCliq': '#1A1A2E'
+  };
+
+  const allProducts = [
+    {
+      emoji: '📱', name: 'Apple iPhone 15 (128GB, Blue)', meta: 'Smartphone • Apple • iOS 17',
+      category: 'electronics',
+      prices: [
+        { store: 'Flipkart', price: 69999, url: '#' },
+        { store: 'Amazon',   price: 71999, url: '#' },
+        { store: 'Croma',    price: 74900, url: '#' },
+        { store: 'JioMart',  price: 72499, url: '#' },
+      ]
+    },
+    {
+      emoji: '🎧', name: 'Sony WH-1000XM5 Headphones', meta: 'Audio • Sony • Wireless ANC',
+      category: 'electronics',
+      prices: [
+        { store: 'Amazon',   price: 24990, url: '#' },
+        { store: 'Flipkart', price: 26990, url: '#' },
+        { store: 'Croma',    price: 28990, url: '#' },
+      ]
+    },
+    {
+      emoji: '👟', name: 'Nike Air Max 270 (Men, UK9)', meta: 'Footwear • Nike • Running',
+      category: 'fashion',
+      prices: [
+        { store: 'Myntra',   price: 8995, url: '#' },
+        { store: 'Ajio',     price: 9499, url: '#' },
+        { store: 'Amazon',   price: 9995, url: '#' },
+      ]
+    },
+    {
+      emoji: '💻', name: 'Apple MacBook Air M3 (16GB, 512GB)', meta: 'Laptop • Apple • macOS',
+      category: 'electronics',
+      prices: [
+        { store: 'Croma',    price: 134900, url: '#' },
+        { store: 'Amazon',   price: 139900, url: '#' },
+        { store: 'Flipkart', price: 141900, url: '#' },
+        { store: 'TataCliq', price: 143000, url: '#' },
+      ]
+    },
+    {
+      emoji: '🛋️', name: 'IKEA KALLAX Shelf Unit (77x77cm)', meta: 'Furniture • IKEA • Storage',
+      category: 'home',
+      prices: [
+        { store: 'Amazon',   price: 6999,  url: '#' },
+        { store: 'Flipkart', price: 7499,  url: '#' },
+        { store: 'JioMart',  price: 7299,  url: '#' },
+      ]
+    },
+  ];
+
+  let currentFilter = 'all';
+
+  function renderProducts(products) {
+    const grid = document.getElementById('productsGrid');
+    grid.innerHTML = '';
+    products.forEach((p, i) => {
+      const sorted = [...p.prices].sort((a,b) => a.price - b.price);
+      const best = sorted[0];
+      const worst = sorted[sorted.length - 1];
+      const saving = worst.price - best.price;
+
+      const pills = sorted.map((s, idx) => {
+        const isBest = idx === 0;
+        const color = storeColors[s.store] || '#8b3dcc';
+        const initials = s.store.slice(0,2).toUpperCase();
+        return `
+          <a class="store-pill ${isBest ? 'best-deal':''}" href="${s.url}" onclick="event.stopPropagation()">
+            <div class="store-icon" style="background:${color}">${initials}</div>
+            <div>
+              <div class="store-price">₹${s.price.toLocaleString('en-IN')}</div>
+              <div class="store-name">${s.store}</div>
+            </div>
+            ${isBest ? '<span class="best-badge">BEST</span>' : ''}
+          </a>`;
+      }).join('');
+
+      const card = document.createElement('div');
+      card.className = 'product-card';
+      card.style.animationDelay = (i * 0.07) + 's';
+      card.innerHTML = `
+        <div class="product-img-wrap">${p.emoji}</div>
+        <div class="product-info">
+          <div class="product-name">${p.name}</div>
+          <div class="product-meta">${p.meta}</div>
+          <div class="price-compare">${pills}</div>
+          ${saving > 0 ? `<div class="saving-chip">💰 Save ₹${saving.toLocaleString('en-IN')} by choosing ${best.store}</div>` : ''}
+        </div>`;
+      card.addEventListener('click', () => copyDeal(p.name));
+      grid.appendChild(card);
+    });
+  }
+
+  function setFilter(btn, cat) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = cat;
+    const filtered = cat === 'all' ? allProducts : allProducts.filter(p => p.category === cat);
+    renderProducts(filtered);
+  }
+
+  function doSearch() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    if (!q) return;
+    const results = allProducts.filter(p =>
+      p.name.toLowerCase().includes(q) || p.meta.toLowerCase().includes(q)
+    );
+    renderProducts(results.length ? results : allProducts);
+    document.querySelector('.results-section').scrollIntoView({ behavior: 'smooth' });
+    if (!results.length) showToast('Showing trending results — exact match coming soon!', '#a855f7');
+  }
+
+  function quickSearch(term) {
+    document.getElementById('searchInput').value = term;
+    doSearch();
+  }
+
+  document.getElementById('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doSearch();
+  });
+
+  function copyDeal(name) {
+    navigator.clipboard.writeText('https://priceradar.app/compare?q=' + encodeURIComponent(name))
+      .catch(() => {});
+    showToast('✅ Deal link copied!', '#4ade80');
+  }
+
+  function showToast(msg, color = '#4ade80') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.color = color;
+    t.style.borderColor = color + '55';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // Initial render
+  renderProducts(allProducts);
+</script>
+</body>
+</html>
